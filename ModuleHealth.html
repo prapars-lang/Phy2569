@@ -1,0 +1,109 @@
+<!-- ModuleHealth.html -->
+<div class="mb-8">
+  <nav class="flex text-xs font-medium text-slate-400 mb-2 gap-2 items-center">
+    <span>Admin</span>
+    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+    <span class="text-primary">Daily Health Habits</span>
+  </nav>
+  <div class="flex justify-between items-end">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">บันทึกสุขนิสัยประจำวัน</h2>
+      <p class="text-sm text-slate-500 mt-1">การดื่มนมและแปรงฟัน | วันที่ <span id="health-date">--</span></p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="markAllHealth('milk', 'Yes')" class="bg-blue-50 text-blue-600 px-4 py-2.5 rounded-xl text-sm font-bold">ดื่มทั้งหมด</button>
+      <button onclick="markAllHealth('brush', 'Yes')" class="bg-green-50 text-green-600 px-4 py-2.5 rounded-xl text-sm font-bold">แปรงทั้งหมด</button>
+    </div>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-[100px]">
+  <table class="w-full border-collapse">
+    <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase w-16">เลขที่</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">ชื่อ-นามสกุล</th>
+        <th class="text-center py-4 px-6 text-xs text-slate-500 font-bold uppercase w-48">ดื่มนม</th>
+        <th class="text-center py-4 px-6 text-xs text-slate-500 font-bold uppercase w-48">แปรงฟัน</th>
+      </tr>
+    </thead>
+    <tbody id="health-list" class="divide-y divide-slate-100">
+      <!-- ข้อมูลจะโหลดที่นี่ -->
+    </tbody>
+  </table>
+</div>
+
+<!-- Sticky Save Button -->
+<div class="fixed bottom-0 left-[260px] right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 py-4 px-8 flex justify-end gap-4 z-50">
+  <button onclick="navigate('dashboard')" class="px-8 py-3 rounded-xl text-slate-600 font-bold hover:bg-slate-100 transition-colors">ยกเลิก</button>
+  <button onclick="submitHealth()" class="bg-primary text-white px-10 py-3 rounded-xl font-bold flex items-center gap-3 shadow-lg">
+    <span class="material-symbols-outlined">save</span>
+    บันทึกสุขนิสัย
+  </button>
+</div>
+
+<script>
+  let healthData = {};
+
+  function renderHealthList() {
+    const list = document.getElementById('health-list');
+    document.getElementById('health-date').innerText = new Date().toLocaleDateString('th-TH');
+    
+    list.innerHTML = state.students.map(s => {
+      const data = healthData[s.studentId] || { milk: 'Yes', brush: 'Yes' };
+      return `
+        <tr class="hover:bg-slate-50/50 transition-colors">
+          <td class="py-4 px-6 font-bold text-slate-400">${s.studentNumber || '--'}</td>
+          <td class="py-4 px-6 font-medium text-slate-900">${s.firstName} ${s.lastName}</td>
+          <td class="py-4 px-6 text-center">
+            ${renderToggle(s.studentId, 'milk', data.milk, 'blue')}
+          </td>
+          <td class="py-4 px-6 text-center">
+            ${renderToggle(s.studentId, 'brush', data.brush, 'green')}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderToggle(studentId, type, value, color) {
+    const active = value === 'Yes';
+    return `
+      <button onclick="toggleHealth('${studentId}', '${type}')" class="px-6 py-1.5 rounded-full border-2 text-xs font-bold transition-all ${active ? `bg-${color}-500 border-${color}-500 text-white` : 'border-slate-200 text-slate-400'}">
+        ${active ? 'เรียบร้อย' : 'ไม่ทำ'}
+      </button>
+    `;
+  }
+
+  function toggleHealth(id, type) {
+    if (!healthData[id]) healthData[id] = { milk: 'Yes', brush: 'Yes' };
+    healthData[id][type] = healthData[id][type] === 'Yes' ? 'No' : 'Yes';
+    renderHealthList();
+  }
+
+  function markAllHealth(type, value) {
+    state.students.forEach(s => {
+      if (!healthData[s.studentId]) healthData[s.studentId] = { milk: 'Yes', brush: 'Yes' };
+      healthData[s.studentId][type] = value;
+    });
+    renderHealthList();
+  }
+
+  function submitHealth() {
+    const payload = state.students.map(s => {
+      const data = healthData[s.studentId] || { milk: 'Yes', brush: 'Yes' };
+      return {
+        date: new Date().toLocaleDateString('en-CA'),
+        studentId: s.studentId,
+        milkStatus: data.milk,
+        brushStatus: data.brush
+      };
+    });
+    callApi('saveHealth', payload, (res) => {
+      if (res.success) {
+        notify(res.message);
+        navigate('dashboard');
+      }
+    });
+  }
+</script>

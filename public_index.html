@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMS2569 - ระบบบริหารจัดการชั้นเรียน (Web App)</title>
+  
+  <!-- Styles & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#004ac6",
+            "primary-container": "#2563eb",
+            "surface": "#f7f9fb",
+            "background": "#f7f9fb",
+            "error": "#ba1a1a",
+            "secondary": "#4648d4",
+            "on-surface": "#191c1e"
+          },
+          borderRadius: { "xl": "1rem", "2xl": "1.5rem" }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .active-nav { background-color: #eff6ff; color: #2563eb; border-left: 4px solid #2563eb; }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-background text-on-surface">
+
+  <!-- Sidebar -->
+  <aside class="fixed left-0 top-0 w-[260px] h-screen border-r border-slate-200 bg-white shadow-sm flex flex-col py-6 z-50">
+    <div class="px-6 mb-8 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-white">
+        <span class="material-symbols-outlined">school</span>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 leading-tight">SMS2569</h2>
+        <p class="text-[12px] font-medium text-slate-500">Host Version</p>
+      </div>
+    </div>
+
+    <nav id="sidebar-nav" class="flex-1 space-y-1 px-3">
+      <!-- Nav items will be added via JS or stay static -->
+      <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm font-semibold">Dashboard</span>
+      </button>
+      <button onclick="navigate('attendance')" id="nav-attendance" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">fact_check</span>
+        <span class="text-sm font-semibold">เช็คชื่อ</span>
+      </button>
+      <button onclick="navigate('extensions')" id="nav-extensions" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">extension</span>
+        <span class="text-sm font-semibold">Extensions</span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Header -->
+  <header class="fixed top-0 left-[260px] right-0 h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 z-40 shadow-sm">
+    <div class="flex items-center gap-4">
+      <h3 id="page-title" class="text-lg font-bold text-slate-800">หน้าแรก</h3>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="api-status" class="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full text-[10px] font-bold text-slate-500">
+        <span class="w-2 h-2 rounded-full bg-slate-400"></span> Connecting API...
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="ml-[260px] pt-20 p-8 min-h-screen">
+    <!-- Content will be injected here -->
+  </main>
+
+  <!-- External Script -->
+  <script>
+    // คอนฟิก URL ของ Google Apps Script (Web App)
+    const API_URL = "https://script.google.com/macros/s/AKfycbwmIiA-MOx4HmXbufv09ZPSnoG5N5g-VW5q9kh1eeeSY6yxHd_m8DrMg4RC3Vd62fEH/exec";
+
+    let state = {
+      currentPage: 'dashboard',
+      students: [],
+      stats: {}
+    };
+
+    /**
+     * เรียก API ผ่าน Fetch (แทน google.script.run)
+     */
+    async function callApi(action, payload = {}) {
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action, payload })
+        });
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error("API Error:", error);
+        return { success: false, error: "Cannot connect to API" };
+      }
+    }
+
+    /**
+     * การนำทาง (Navigation)
+     */
+    function navigate(pageId) {
+      state.currentPage = pageId;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active-nav'));
+      const activeNav = document.getElementById('nav-' + pageId);
+      if (activeNav) activeNav.classList.add('active-nav');
+
+      const content = document.getElementById('app-content');
+      content.innerHTML = `<div class="p-8 text-center">กำลังโหลด ${pageId}...</div>`;
+      
+      // ในเวอร์ชัน Host จริง เราจะใช้ Fetch โหลด Template หรือ Render ผ่าน JS
+      renderPage(pageId);
+    }
+
+    async function renderPage(pageId) {
+      const content = document.getElementById('app-content');
+      if (pageId === 'dashboard') {
+        content.innerHTML = `<h1 class="text-2xl font-bold">Dashboard</h1><p class="mt-4">ยินดีต้อนรับสู่ระบบ SMS2569 เวอร์ชันเว็บแอป</p>`;
+      } else {
+        content.innerHTML = `<h1 class="text-2xl font-bold capitalize">${pageId}</h1><p class="mt-4">ส่วนนี้กำลังดึงข้อมูลจาก Google Sheets API...</p>`;
+      }
+    }
+
+    // เริ่มต้น
+    window.onload = async () => {
+      // ตรวจสอบ API
+      const status = await fetch(API_URL).then(r => r.json()).catch(() => null);
+      const statusEl = document.getElementById('api-status');
+      if (status) {
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500"></span> API Online`;
+        statusEl.classList.replace('text-slate-500', 'text-green-600');
+      } else {
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> API Offline`;
+        statusEl.classList.replace('text-slate-500', 'text-red-600');
+      }
+      navigate('dashboard');
+    };
+  </script>
+</body>
+</html>

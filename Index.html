@@ -1,0 +1,109 @@
+<!-- Index.html -->
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMS2569 - ระบบบริหารจัดการชั้นเรียน</title>
+  <?!= include('Styles'); ?>
+</head>
+<body class="bg-background text-on-surface">
+
+  <!-- Sidebar -->
+  <aside class="fixed left-0 top-0 w-[260px] h-screen border-r border-slate-200 bg-white shadow-sm flex flex-col py-6 z-50">
+    <div class="px-6 mb-8 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-white">
+        <span class="material-symbols-outlined">school</span>
+      </div>
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 leading-tight">Classroom Admin</h2>
+        <p class="text-[12px] font-medium text-slate-500">Primary Education</p>
+      </div>
+    </div>
+
+    <nav class="flex-1 space-y-1 px-3">
+      <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm font-semibold">Dashboard</span>
+      </button>
+      <button onclick="navigate('attendance')" id="nav-attendance" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">fact_check</span>
+        <span class="text-sm font-semibold">เช็คชื่อ</span>
+      </button>
+      <button onclick="navigate('health')" id="nav-health" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">medical_services</span>
+        <span class="text-sm font-semibold">สุขนิสัย</span>
+      </button>
+      <button onclick="navigate('savings')" id="nav-savings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">savings</span>
+        <span class="text-sm font-semibold">ออมทรัพย์</span>
+      </button>
+      <button onclick="navigate('scores')" id="nav-scores" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">grade</span>
+        <span class="text-sm font-semibold">คะแนน</span>
+      </button>
+      <button onclick="navigate('students')" id="nav-students" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">group</span>
+        <span class="text-sm font-semibold">นักเรียน</span>
+      </button>
+      <button onclick="navigate('extensions')" id="nav-extensions" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-slate-500 hover:bg-slate-50 transition-all">
+        <span class="material-symbols-outlined">extension</span>
+        <span class="text-sm font-semibold">Extensions</span>
+      </button>
+    </nav>
+
+    <div class="px-6 pt-6 border-t border-slate-100 mt-4">
+      <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-primary font-bold text-xs">
+          SJ
+        </div>
+        <div class="flex-1 overflow-hidden">
+          <p class="text-xs font-bold truncate">ครูสมใจ ใจดี</p>
+          <p class="text-[10px] text-slate-500">ป.5/4</p>
+        </div>
+        <span class="material-symbols-outlined text-slate-400 text-sm">logout</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Header -->
+  <header class="fixed top-0 left-[260px] right-0 h-20 bg-white/80 backdrop-blur-md border-b border-slate-200 flex justify-between items-center px-8 z-40 shadow-sm">
+    <div class="flex items-center gap-4 w-1/3">
+      <div class="relative w-full max-w-sm">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+        <input type="text" class="w-full pl-10 pr-4 py-2 bg-slate-50 border-none rounded-full text-sm focus:ring-2 ring-primary/20 transition-all" placeholder="ค้นหานักเรียนหรือข้อมูล...">
+      </div>
+    </div>
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-3">
+        <span class="px-4 py-1.5 bg-primary text-white rounded-full font-bold text-sm">ป.5/4</span>
+        <div class="w-10 h-10 rounded-full bg-slate-200 overflow-hidden ring-2 ring-white shadow-sm">
+          <img src="https://lh3.googleusercontent.com/a/default-user=s80" alt="User">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="ml-[260px] pt-20 p-8 min-h-screen">
+    <div class="flex items-center justify-center h-full">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <?!= include('Scripts'); ?>
+  
+  <!-- Modules Content (Hidden) -->
+  <div class="hidden">
+    <div id="tpl-dashboard"><?!= include('ModuleDashboard'); ?></div>
+    <div id="tpl-attendance"><?!= include('ModuleAttendance'); ?></div>
+    <div id="tpl-health"><?!= include('ModuleHealth'); ?></div>
+    <div id="tpl-savings"><?!= include('ModuleSavings'); ?></div>
+    <div id="tpl-scores"><?!= include('ModuleScores'); ?></div>
+    <div id="tpl-students"><?!= include('ModuleStudents'); ?></div>
+    <div id="tpl-extensions"><?!= include('ModuleExtensions'); ?></div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!-- ModuleSavings.html -->
+<div class="mb-8 flex justify-between items-end">
+  <div>
+    <h2 class="text-2xl font-bold text-slate-900">บันทึกเงินออมนักเรียน</h2>
+    <p class="text-sm text-slate-500 mt-1">วันที่ <span id="savings-date">--</span> | ชั้น ป.5/4</p>
+  </div>
+  <div class="bg-primary/5 px-6 py-3 rounded-2xl border border-primary/20">
+    <p class="text-xs text-primary font-bold uppercase mb-1">ยอดรวมเงินออมวันนี้</p>
+    <p id="total-savings-today" class="text-2xl font-bold text-primary">฿0</p>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-[100px]">
+  <table class="w-full border-collapse">
+    <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase w-16">เลขที่</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">รายชื่อนักเรียน</th>
+        <th class="text-right py-4 px-6 text-xs text-slate-500 font-bold uppercase w-48">ยอดเงินฝากวันนี้ (บาท)</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">หมายเหตุ</th>
+      </tr>
+    </thead>
+    <tbody id="savings-list" class="divide-y divide-slate-100">
+      <!-- ข้อมูลจะโหลดที่นี่ -->
+    </tbody>
+  </table>
+</div>
+
+<!-- Sticky Save Button -->
+<div class="fixed bottom-0 left-[260px] right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 py-4 px-8 flex justify-end gap-4 z-50">
+  <button onclick="navigate('dashboard')" class="px-8 py-3 rounded-xl text-slate-600 font-bold hover:bg-slate-100 transition-colors">ยกเลิก</button>
+  <button onclick="submitSavings()" class="bg-amber-600 text-white px-10 py-3 rounded-xl font-bold flex items-center gap-3 shadow-lg">
+    <span class="material-symbols-outlined">save</span>
+    บันทึกเงินออม
+  </button>
+</div>
+
+<script>
+  let currentSavings = {};
+
+  function renderSavingsList() {
+    const list = document.getElementById('savings-list');
+    document.getElementById('savings-date').innerText = new Date().toLocaleDateString('th-TH');
+    
+    list.innerHTML = state.students.map(s => `
+      <tr class="hover:bg-slate-50/50 transition-colors">
+        <td class="py-4 px-6 font-bold text-slate-400">${s.studentNumber || '--'}</td>
+        <td class="py-4 px-6 font-medium text-slate-900">${s.firstName} ${s.lastName}</td>
+        <td class="py-4 px-6 text-right">
+          <input type="number" oninput="updateSavings('${s.studentId}', this.value)" 
+                 class="w-32 bg-slate-50 border-2 border-slate-100 rounded-lg py-2 px-3 text-right text-sm font-bold focus:ring-2 ring-primary/20 focus:border-primary" 
+                 placeholder="0" value="${currentSavings[s.studentId] || ''}">
+        </td>
+        <td class="py-4 px-6">
+          <input type="text" class="w-full bg-slate-50 border-none rounded-lg py-2 px-3 text-xs focus:ring-1 ring-primary" placeholder="-">
+        </td>
+      </tr>
+    `).join('');
+    updateTotalSavings();
+  }
+
+  function updateSavings(id, val) {
+    currentSavings[id] = parseFloat(val) || 0;
+    updateTotalSavings();
+  }
+
+  function updateTotalSavings() {
+    let total = 0;
+    for (let id in currentSavings) {
+      total += currentSavings[id];
+    }
+    document.getElementById('total-savings-today').innerText = `฿${total.toLocaleString()}`;
+  }
+
+  function submitSavings() {
+    // ในระบบจริงจะส่งทีละคนหรือส่งทั้งก้อน
+    notify("กำลังส่งข้อมูลเงินออม...");
+    navigate('dashboard');
+  }
+</script>

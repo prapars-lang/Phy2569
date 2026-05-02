@@ -1,0 +1,129 @@
+<!-- ModuleAttendance.html -->
+<div class="mb-8">
+  <nav class="flex text-xs font-medium text-slate-400 mb-2 gap-2 items-center">
+    <span>Admin</span>
+    <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+    <span class="text-primary">Attendance Recording</span>
+  </nav>
+  <div class="flex justify-between items-end">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">บันทึกการมาเรียน</h2>
+      <p class="text-sm text-slate-500 mt-1">ประจำวันที่ <span id="attendance-date">--</span> | ชั้นประถมศึกษาปีที่ 5 ห้อง 4</p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="markAllAttendance('Present')" class="bg-blue-50 text-blue-600 px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 hover:bg-blue-100 transition-all">
+        <span class="material-symbols-outlined text-[20px]">done_all</span>
+        มาทั้งหมด
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-[100px]">
+  <table class="w-full border-collapse">
+    <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase w-16">เลขที่</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">รายชื่อนักเรียน</th>
+        <th class="text-center py-4 px-6 text-xs text-slate-500 font-bold uppercase w-[320px]">สถานะ</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">หมายเหตุ</th>
+      </tr>
+    </thead>
+    <tbody id="attendance-list" class="divide-y divide-slate-100">
+      <!-- ข้อมูลนักเรียนจะโหลดที่นี่ -->
+    </tbody>
+  </table>
+</div>
+
+<!-- Sticky Save Button -->
+<div class="fixed bottom-0 left-[260px] right-0 bg-white/90 backdrop-blur-md border-t border-slate-200 py-4 px-8 flex justify-between items-center z-50 shadow-[0_-8px_32px_rgba(0,0,0,0.05)]">
+  <div class="flex items-center gap-4">
+    <p class="text-sm font-medium text-slate-600">โปรดตรวจสอบความถูกต้องก่อนกดบันทึก</p>
+  </div>
+  <div class="flex gap-4">
+    <button onclick="navigate('dashboard')" class="px-8 py-3 rounded-xl text-slate-600 font-bold hover:bg-slate-100 transition-colors">ยกเลิก</button>
+    <button onclick="submitAttendance()" class="bg-primary text-white px-10 py-3 rounded-xl font-bold flex items-center gap-3 hover:bg-blue-700 transition-all shadow-lg active:scale-95 duration-150">
+      <span class="material-symbols-outlined">save</span>
+      บันทึกการเช็คชื่อ
+    </button>
+  </div>
+</div>
+
+<script>
+  let attendanceData = {};
+
+  function renderAttendanceList() {
+    const list = document.getElementById('attendance-list');
+    document.getElementById('attendance-date').innerText = new Date().toLocaleDateString('th-TH');
+    
+    if (state.students.length === 0) {
+      list.innerHTML = '<tr><td colspan="4" class="p-8 text-center text-slate-400 italic">กำลังโหลดข้อมูลนักเรียน...</td></tr>';
+      return;
+    }
+
+    list.innerHTML = state.students.map(s => {
+      const status = attendanceData[s.studentId] || 'Present';
+      return `
+        <tr class="hover:bg-slate-50/50 transition-colors">
+          <td class="py-4 px-6 font-bold text-slate-400">${s.studentNumber || '--'}</td>
+          <td class="py-4 px-6">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">
+                ${s.firstName.charAt(0)}
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">${s.firstName} ${s.lastName}</p>
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">ID: ${s.studentId}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-6">
+            <div class="flex gap-1 justify-center">
+              ${renderStatusBtn(s.studentId, 'Present', 'มา', 'green')}
+              ${renderStatusBtn(s.studentId, 'Late', 'สาย', 'amber')}
+              ${renderStatusBtn(s.studentId, 'Absent', 'ขาด', 'red')}
+              ${renderStatusBtn(s.studentId, 'Leave', 'ลา', 'slate')}
+            </div>
+          </td>
+          <td class="py-4 px-6">
+            <input type="text" onchange="updateNote('${s.studentId}', this.value)" class="w-full bg-slate-50 border-none rounded-lg py-1.5 px-3 text-xs focus:ring-1 ring-primary" placeholder="-">
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderStatusBtn(studentId, status, label, color) {
+    const active = (attendanceData[studentId] || 'Present') === status;
+    const baseClass = "flex-1 py-1.5 px-2 rounded-lg border text-xs font-bold transition-all";
+    const activeClass = active ? `border-${color}-500 bg-${color}-50 text-${color}-700 shadow-sm` : `border-slate-200 text-slate-400 hover:border-${color}-300`;
+    
+    return `<button onclick="updateStatus('${studentId}', '${status}')" class="${baseClass} ${activeClass}">${label}</button>`;
+  }
+
+  function updateStatus(id, status) {
+    attendanceData[id] = status;
+    renderAttendanceList();
+  }
+
+  function markAllAttendance(status) {
+    state.students.forEach(s => attendanceData[s.studentId] = status);
+    renderAttendanceList();
+  }
+
+  function submitAttendance() {
+    const payload = state.students.map(s => ({
+      date: new Date().toLocaleDateString('en-CA'), // ISO date for DB
+      studentId: s.studentId,
+      status: attendanceData[s.studentId] || 'Present',
+      note: "" // ดึงจาก state ถ้ามี
+    }));
+
+    callApi('saveAttendance', payload, (res) => {
+      if (res.success) {
+        notify(res.message);
+        navigate('dashboard');
+      }
+    });
+  }
+</script>

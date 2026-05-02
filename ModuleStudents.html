@@ -1,0 +1,71 @@
+<!-- ModuleStudents.html -->
+<div class="mb-8 flex justify-between items-end">
+  <div>
+    <h2 class="text-2xl font-bold text-slate-900">จัดการข้อมูลนักเรียน</h2>
+    <p class="text-sm text-slate-500 mt-1">ทะเบียนนักเรียนชั้น ป.5/4 ทั้งหมด</p>
+  </div>
+  <button onclick="showAddStudentModal()" class="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[20px]">person_add</span>
+    เพิ่มนักเรียน
+  </button>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <table class="w-full border-collapse">
+    <thead class="bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase w-16">เลขที่</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">ชื่อ-นามสกุล</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">ชื่อเล่น</th>
+        <th class="text-left py-4 px-6 text-xs text-slate-500 font-bold uppercase">สถานะ</th>
+        <th class="text-center py-4 px-6 text-xs text-slate-500 font-bold uppercase w-32">จัดการ</th>
+      </tr>
+    </thead>
+    <tbody id="student-list" class="divide-y divide-slate-100">
+      <!-- ข้อมูลจะโหลดที่นี่ -->
+    </tbody>
+  </table>
+</div>
+
+<script>
+  function renderStudentList() {
+    const list = document.getElementById('student-list');
+    if (state.students.length === 0) {
+      list.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400">ไม่มีข้อมูลนักเรียน</td></tr>';
+      return;
+    }
+
+    list.innerHTML = state.students.map(s => `
+      <tr class="hover:bg-slate-50/50 transition-colors">
+        <td class="py-4 px-6 font-bold text-slate-400">${s.studentNumber || '--'}</td>
+        <td class="py-4 px-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
+              <span class="material-symbols-outlined">person</span>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">${s.firstName} ${s.lastName}</p>
+              <p class="text-[10px] text-slate-400">ID: ${s.studentId}</p>
+            </div>
+          </div>
+        </td>
+        <td class="py-4 px-6 text-sm text-slate-600">${s.nickname || '--'}</td>
+        <td class="py-4 px-6">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${s.status === 'Active' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}">
+            ${s.status || 'Active'}
+          </span>
+        </td>
+        <td class="py-4 px-6 text-center">
+          <button class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">edit</span>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function showAddStudentModal() {
+    // พัฒนาระบบ Modal ในภายหลัง
+    alert('ระบบเพิ่มนักเรียนจะเปิดให้บริการเร็วๆ นี้');
+  }
+</script>

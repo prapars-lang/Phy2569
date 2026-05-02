@@ -1,0 +1,16 @@
+# Google Drive shortcut / metadata files
+*.gsheet
+*.gdoc
+*.gslides
+*.gdraw
+*.gform
+*.gsite
+
+# Secrets / local tokens
+sk-*.txt
+*token*.txt
+
+# System files
+Thumbs.db
+Desktop.ini
+

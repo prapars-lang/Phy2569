@@ -1,0 +1,130 @@
+<!-- ModuleDashboard.html -->
+<section class="mb-8">
+  <div class="relative overflow-hidden rounded-[24px] bg-primary p-10 text-white shadow-lg">
+    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold uppercase tracking-wider">Dashboard</span>
+          <span class="text-white/80">•</span>
+          <span id="display-date" class="text-white/80 font-body-md text-sm">วันพุธที่ 24 พฤษภาคม 2569</span>
+        </div>
+        <h1 class="text-3xl font-bold mb-2">สวัสดีตอนเช้า คุณครูสมใจ</h1>
+        <p class="text-white/80">พร้อมสำหรับวันใหม่กับนักเรียนชั้นประถมศึกษาปีที่ 5 ห้อง 4 หรือยังคะ?</p>
+      </div>
+      <div class="flex gap-4">
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 flex items-center gap-4 border border-white/20">
+          <div class="p-2 bg-white rounded-xl text-primary">
+            <span class="material-symbols-outlined">schedule</span>
+          </div>
+          <div>
+            <p class="text-xs text-white/70">คาบถัดไป</p>
+            <p class="text-sm font-bold">คณิตศาสตร์ - 09:30</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between mb-4">
+      <span class="material-symbols-outlined text-primary">groups</span>
+      <span class="text-xs font-bold text-slate-400">Total</span>
+    </div>
+    <p class="text-slate-500 text-xs font-medium mb-1">นักเรียนทั้งหมด</p>
+    <p id="stat-total-students" class="text-2xl font-bold text-slate-900">--</p>
+  </div>
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between mb-4">
+      <span class="material-symbols-outlined text-green-500">how_to_reg</span>
+      <span class="text-xs font-bold text-green-500">95%</span>
+    </div>
+    <p class="text-slate-500 text-xs font-medium mb-1">มาเรียนวันนี้</p>
+    <p id="stat-attendance" class="text-2xl font-bold text-slate-900">--</p>
+  </div>
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between mb-4">
+      <span class="material-symbols-outlined text-amber-500">payments</span>
+      <span class="text-xs font-bold text-slate-400">Today</span>
+    </div>
+    <p class="text-slate-500 text-xs font-medium mb-1">เงินออมวันนี้</p>
+    <p id="stat-savings" class="text-2xl font-bold text-slate-900">--</p>
+  </div>
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+    <div class="flex items-center justify-between mb-4">
+      <span class="material-symbols-outlined text-purple-500">spa</span>
+      <span class="text-xs font-bold text-purple-500">Done</span>
+    </div>
+    <p class="text-slate-500 text-xs font-medium mb-1">สุขนิสัยวันนี้</p>
+    <p id="stat-health" class="text-2xl font-bold text-slate-900">--</p>
+  </div>
+</section>
+
+<!-- Quick Actions -->
+<div class="grid grid-cols-12 gap-8">
+  <div class="col-span-12 lg:col-span-8">
+    <h3 class="text-xl font-bold text-slate-900 mb-6">Quick Actions</h3>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <button onclick="navigate('attendance')" class="flex flex-col items-center justify-center gap-3 p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+          <span class="material-symbols-outlined">how_to_reg</span>
+        </div>
+        <span class="text-sm font-bold text-slate-700">เช็คชื่อวันนี้</span>
+      </button>
+      <button onclick="navigate('health')" class="flex flex-col items-center justify-center gap-3 p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+        <div class="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center group-hover:bg-green-600 group-hover:text-white transition-colors">
+          <span class="material-symbols-outlined">spa</span>
+        </div>
+        <span class="text-sm font-bold text-slate-700">สุขนิสัยวันนี้</span>
+      </button>
+      <button onclick="navigate('savings')" class="flex flex-col items-center justify-center gap-3 p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-1 transition-all group">
+        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition-colors">
+          <span class="material-symbols-outlined">savings</span>
+        </div>
+        <span class="text-sm font-bold text-slate-700">ออมทรัพย์วันนี้</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Right Column: Status -->
+  <div class="col-span-12 lg:col-span-4">
+    <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm p-8">
+      <h3 class="text-xl font-bold text-slate-900 mb-6">สถานะงานวันนี้</h3>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-white">
+              <span class="material-symbols-outlined text-sm">check</span>
+            </div>
+            <span class="text-sm font-bold text-slate-700">เช็คชื่อ</span>
+          </div>
+          <span class="px-3 py-1 bg-green-100 text-green-700 text-[10px] font-bold rounded-full">เสร็จแล้ว</span>
+        </div>
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 opacity-60">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
+              <span class="material-symbols-outlined text-sm">circle</span>
+            </div>
+            <span class="text-sm font-bold text-slate-700">สุขนิสัย</span>
+          </div>
+          <span class="px-3 py-1 bg-slate-200 text-slate-600 text-[10px] font-bold rounded-full">ยังไม่ทำ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateDashboardStats() {
+    const stats = state.stats || {};
+    document.getElementById('stat-total-students').innerText = stats.totalStudents || state.students.length || 0;
+    document.getElementById('stat-attendance').innerText = stats.attendanceToday || 0;
+    document.getElementById('stat-savings').innerText = `฿${stats.savingsToday || 0}`;
+    document.getElementById('stat-health').innerText = stats.healthToday || 0;
+    
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('display-date').innerText = new Date().toLocaleDateString('th-TH', options);
+  }
+</script>

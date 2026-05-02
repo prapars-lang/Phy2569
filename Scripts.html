@@ -1,0 +1,110 @@
+<!-- Scripts.html -->
+<script>
+  let state = {
+    currentPage: 'dashboard',
+    students: [],
+    settings: {},
+    stats: {}
+  };
+
+  /**
+   * เริ่มต้นระบบ
+   */
+  window.onload = function() {
+    loadInitialData();
+    navigate('dashboard');
+  };
+
+  /**
+   * เปลี่ยนหน้า (Navigation)
+   */
+  function navigate(pageId) {
+    state.currentPage = pageId;
+    
+    // อัปเดต UI เมนู
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.remove('active-nav');
+    });
+    const activeNav = document.getElementById('nav-' + pageId);
+    if (activeNav) activeNav.classList.add('active-nav');
+
+    // สลับเนื้อหา
+    const container = document.getElementById('app-content');
+    const template = document.getElementById('tpl-' + pageId);
+    
+    if (template) {
+      container.innerHTML = `<div class="fade-in">${template.innerHTML}</div>`;
+      initModule(pageId);
+    } else {
+      container.innerHTML = `<div class="p-8 text-center text-slate-500">กำลังพัฒนาหน้า ${pageId}...</div>`;
+    }
+  }
+
+  /**
+   * โหลดข้อมูลเริ่มต้น
+   */
+  function loadInitialData() {
+    google.script.run.withSuccessHandler(function(data) {
+      state.students = data;
+      console.log('Students loaded:', state.students.length);
+    }).api({ action: 'getStudents' });
+
+    google.script.run.withSuccessHandler(function(stats) {
+      state.stats = stats;
+      updateDashboardStats();
+    }).api({ action: 'getDashboardStats' });
+  }
+
+  /**
+   * เริ่มต้นฟังก์ชันของแต่ละโมดูล
+   */
+  function initModule(pageId) {
+    switch (pageId) {
+      case 'dashboard':
+        updateDashboardStats();
+        break;
+      case 'attendance':
+        renderAttendanceList();
+        break;
+      case 'health':
+        renderHealthList();
+        break;
+      case 'students':
+        renderStudentList();
+        break;
+    }
+  }
+
+  /**
+   * Helper: เรียกใช้ GAS API
+   */
+  function callApi(action, payload, callback) {
+    showLoading();
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        if (callback) callback(response);
+      })
+      .api({ action, payload });
+  }
+
+  function showLoading() {
+    // พัฒนาระบบ Overlay ในภายหลัง
+  }
+
+  function hideLoading() {
+    // พัฒนาระบบ Overlay ในภายหลัง
+  }
+
+  /**
+   * ระบบแจ้งเตือน (Notifications)
+   */
+  function notify(message, type = 'success') {
+    const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+    const toast = document.createElement('div');
+    toast.className = `fixed bottom-8 right-8 ${color} text-white px-6 py-3 rounded-xl shadow-xl z-[100] fade-in`;
+    toast.innerText = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+</script>
